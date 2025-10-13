@@ -17,7 +17,7 @@ from gemini_helper import gemini_summarizer
 import asyncio
 from arxiv_helper import parse_arxiv_paper
 from notion_helper import create_notion_page
-from github_helper import upload_to_github
+from github_helper import upload_directory_to_github
 from config import GIT_TOKEN, GIT_REPO_OWNER, GIT_REPO_NAME, GIT_BRANCH
 import re
 
@@ -56,9 +56,8 @@ async def process_file(
         gemini_paper_dir = await gemini_summarizer(
             docling_md_file_path, file_name, CACHE_DIR
         )
-        with open(
-            gemini_paper_dir / f"{gemini_paper_dir.name}.md", "r", encoding="utf-8"
-        ) as f:
+        gemini_summary_file = gemini_paper_dir / f"{gemini_paper_dir.name}.md"
+        with open(gemini_summary_file, "r", encoding="utf-8") as f:
             gemini_summary_data = f.read()
     except Exception as e:
         gemini_error_str = f"Gemini error: {e}"
@@ -69,7 +68,7 @@ async def process_file(
     try:
         # Upload the entire summary directory to GitHub
         _log.info(f"Uploading summary for '{file_name}' to GitHub...")
-        upload_to_github(
+        upload_directory_to_github(
             token=GIT_TOKEN,
             repo_owner=GIT_REPO_OWNER,
             repo_name=GIT_REPO_NAME,
@@ -105,9 +104,7 @@ async def process_file(
 
     try:
         await create_notion_page(data=new_page_data)
-        success_message = (
-            f"✅ Successfully processed '{file_name}' and created a Notion page."
-        )
+        success_message = f"✅ Successfully processed '{file_name}'.\n\nSummary available at: {git_url}"
         await message.reply_text(success_message)
     except Exception as e:
         notion_error_str = f"Notion error: {e}"

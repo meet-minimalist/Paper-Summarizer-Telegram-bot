@@ -58,6 +58,6 @@ async def create_notion_page(data: dict):
     else:
         _log.error(f"❌ Notion API Error: {res.status_code}")
         _log.error(res.json())  # Print the full error details from Notion
-        res.raise_for_status() # Raise an exception for non-200 status codes
+        res.raise_for_status()  # Raise an exception for non-200 status codes
 
     return res

@@ -55,7 +55,7 @@ def upload_to_github(
             file_content = file.read()
         encoded_content = base64.b64encode(file_content).decode("utf-8")
     except FileNotFoundError:
-        print(f"Error: Local file not found at '{local_file_path}'")
+        _log.error(f"Error: Local file not found at '{local_file_path}'")
         return None
 
     # Data for the API request
@@ -64,6 +64,7 @@ def upload_to_github(
     # Make the request to create or update the file
     response = requests.put(url, headers=headers, json=data)
     return response
+
 
 def upload_directory_to_github(
     token: str,
@@ -102,8 +103,10 @@ def upload_directory_to_github(
                 branch,
             )
 
+
 if __name__ == "__main__":
     from dotenv import load_dotenv
+
     load_dotenv()
     from config import GIT_TOKEN, GIT_REPO_OWNER, GIT_REPO_NAME, GIT_BRANCH
 
