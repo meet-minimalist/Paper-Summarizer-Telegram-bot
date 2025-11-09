@@ -2,7 +2,7 @@
 # @ Author: Meet Patel
 # @ Create Time: 2025-10-05 00:05:34
 # @ Modified by: Meet Patel
-# @ Modified time: 2025-10-12 23:16:14
+# @ Modified time: 2025-11-09 15:40:17
 # @ Description:
 """
 
@@ -10,17 +10,14 @@ from telegram.ext import Application, MessageHandler, filters, ContextTypes
 from telegram import Update
 from datetime import datetime
 from pathlib import Path
-import os
-import re
-from docling_helper import process_pdf_file
-from gemini_helper import gemini_summarizer
+from gemini_helper import gemini_summarizer_from_pdf
 import asyncio
 from arxiv_helper import parse_arxiv_paper
 from notion_helper import create_notion_page
 from github_helper import upload_directory_to_github
 from config import GIT_TOKEN, GIT_REPO_OWNER, GIT_REPO_NAME, GIT_BRANCH
 import re
-
+import os
 from config import _log, CACHE_DIR
 
 
@@ -45,20 +42,9 @@ async def process_file(
         paper_data = {}
 
     try:
-        docling_md_file_path = await process_pdf_file(document_path_or_url)
-    except Exception as e:
-        docling_error_str = f"Docling error: {e}"
-        _log.info(docling_error_str)
-        await message.reply_text(docling_error_str)
-        return
-
-    try:
-        gemini_paper_dir = await gemini_summarizer(
-            docling_md_file_path, file_name, CACHE_DIR
+        gemini_paper_dir = await gemini_summarizer_from_pdf(
+            document_path_or_url, file_name, CACHE_DIR
         )
-        gemini_summary_file = gemini_paper_dir / f"{gemini_paper_dir.name}.md"
-        with open(gemini_summary_file, "r", encoding="utf-8") as f:
-            gemini_summary_data = f.read()
     except Exception as e:
         gemini_error_str = f"Gemini error: {e}"
         _log.info(gemini_error_str)
