@@ -44,7 +44,7 @@ async def gemini_summarizer_from_pdf(
                 None, genai_api.upload_file, document_path_or_url
             )
         else:  # It's a URL string
-            async with httpx.AsyncClient() as http_client:
+            async with httpx.AsyncClient(follow_redirects=True) as http_client:
                 response = await http_client.get(document_path_or_url)
                 response.raise_for_status()
                 pdf_file = await loop.run_in_executor(
